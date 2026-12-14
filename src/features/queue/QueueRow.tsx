@@ -12,7 +12,7 @@ import { Chip } from '../../components/ui/Chip'
 import { IconButton } from '../../components/ui/IconButton'
 import { Progress } from '../../components/ui/Progress'
 import { cn } from '../../lib/cn'
-import { formatBytes, formatEta, formatSpeed } from '../../lib/format'
+import { formatBytes, formatEta, formatSpeed, playlistCountLabel } from '../../lib/format'
 import type { DownloadJob } from '../../lib/types'
 import { useDownloadsStore } from '../../store/useDownloadsStore'
 
@@ -55,6 +55,7 @@ export function QueueRow({ job }: { job: DownloadJob }) {
   const retry = useDownloadsStore((state) => state.retry)
   const remove = useDownloadsStore((state) => state.remove)
   const openJob = useDownloadsStore((state) => state.openJob)
+  const playJob = useDownloadsStore((state) => state.playJob)
 
   const active = activePhases.has(job.phase)
   const paused = job.phase === 'paused'
@@ -101,7 +102,7 @@ export function QueueRow({ job }: { job: DownloadJob }) {
             <span className="truncate text-[12px] text-ink">{job.title}</span>
             {job.playlistTotal ? (
               <Chip tone="neutral" className="hidden shrink-0 sm:inline-flex">
-                {job.playlistTotal} videos
+                {playlistCountLabel(job.playlistTotal, job.mode)}
               </Chip>
             ) : null}
           </div>
@@ -184,6 +185,16 @@ export function QueueRow({ job }: { job: DownloadJob }) {
 
           {done ? (
             <>
+              {job.filePath && job.mode !== 'subtitles' ? (
+                <IconButton
+                  label={job.mode === 'audio' ? 'Reproducir audio' : 'Reproducir video'}
+                  size="sm"
+                  tone="accent"
+                  onClick={() => void playJob(job.id)}
+                >
+                  <Play className="size-3.5" strokeWidth={1.9} />
+                </IconButton>
+              ) : null}
               <IconButton label="Abrir carpeta" size="sm" onClick={() => void openJob(job.id)}>
                 <FolderOpen className="size-3.5" strokeWidth={1.8} />
               </IconButton>
